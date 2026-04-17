@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MineWorld — Официальный портал</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#5b9a3c;--green-light:#6fc444;--green-dark:#3d6e25;
+  --blue:#2a7dd4;--blue-light:#4fa3f7;--blue-dark:#1a4f8a;
+  --cyan:#00c8e0;--cyan-dark:#007a8a;
+  --bg-dark:#141414;--bg-card:#1e1e1e;--bg-card2:#252525;
+  --text:#f0f0f0;--text-muted:#888;--gold:#f5c518;
+  --red:#e53935;--border:#2e2e2e;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg-dark);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;display:flex;flex-direction:column;}
+main{flex:1;}
+
+/* NAV */
+nav{background:#0d0d0d;border-bottom:2px solid var(--green-dark);padding:0 20px;display:flex;align-items:center;gap:6px;height:56px;position:sticky;top:0;z-index:200;}
+.nav-logo{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--green-light);text-shadow:2px 2px 0 var(--green-dark);margin-right:10px;cursor:pointer;white-space:nowrap;}
+.nav-links{display:flex;gap:2px;align-items:center;}
+.nav-link{padding:6px 10px;border-radius:6px;cursor:pointer;font-weight:700;font-size:13px;color:var(--text-muted);transition:all .2s;white-space:nowrap;}
+.nav-link:hover,.nav-link.active{color:#fff;background:#242424;}
+.nav-spacer{flex:1;}
+.nav-auth{display:flex;gap:6px;align-items:center;}
+.nav-auth-btn{padding:7px 14px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;border:none;transition:all .18s;font-family:'Nunito',sans-serif;}
+.btn-login{background:transparent;border:1.5px solid var(--border);color:var(--text-muted);}
+.btn-login:hover{border-color:var(--green);color:var(--green-light);}
+.btn-register{background:var(--green);color:#fff;}
+.btn-register:hover{background:var(--green-light);}
+#nav-user-info{display:none;align-items:center;gap:8px;}
+#nav-username{font-weight:800;color:var(--green-light);font-size:13px;}
+.btn-logout{background:transparent;border:1.5px solid #3a3a3a;color:var(--text-muted);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;font-family:'Nunito',sans-serif;}
+.btn-logout:hover{border-color:var(--red);color:var(--red);}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px;background:none;border:none;}
+.burger span{display:block;width:22px;height:2px;background:var(--text-muted);border-radius:2px;transition:all .28s;}
+.burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.burger.open span:nth-child(2){opacity:0;}
+.burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.mobile-menu{display:none;flex-direction:column;background:#0d0d0d;border-bottom:2px solid var(--green-dark);padding:10px 20px 18px;gap:2px;position:sticky;top:56px;z-index:199;}
+.mobile-menu.open{display:flex;}
+.mobile-menu .nav-link{font-size:15px;padding:10px 12px;}
+.mobile-auth{display:flex;flex-direction:column;gap:8px;margin-top:10px;border-top:1px solid var(--border);padding-top:12px;}
+
+/* PAGES */
+.page{display:none;animation:fadeIn .3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* HERO */
+.hero{
+  background-image:url('hero-bg.jpg');
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  text-align:center;padding:110px 24px 80px;position:relative;overflow:hidden;
+  min-height:500px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(8,18,8,.78) 65%,var(--bg-dark) 100%);pointer-events:none;}
+.hero-title{font-family:'Press Start 2P',monospace;font-size:clamp(20px,4.5vw,40px);color:#fff;text-shadow:0 0 40px rgba(111,196,68,.5),3px 3px 0 var(--green-dark);position:relative;margin-bottom:18px;line-height:1.45;animation:hIn .7s ease both;}
+.hero-sub{font-size:17px;color:#ddd;max-width:560px;margin:0 auto 36px;position:relative;font-weight:600;animation:hIn .7s .15s ease both;}
+@keyframes hIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;animation:hIn .7s .3s ease both;}
+.btn-primary{background:var(--green);color:#fff;padding:14px 30px;border-radius:10px;font-weight:900;font-size:16px;cursor:pointer;border:none;box-shadow:0 4px 0 var(--green-dark);transition:all .15s;font-family:'Nunito',sans-serif;}
+.btn-primary:hover{background:var(--green-light);transform:translateY(-2px);box-shadow:0 6px 0 var(--green-dark);}
+.btn-primary:active{transform:translateY(2px);box-shadow:0 2px 0 var(--green-dark);}
+.btn-secondary{background:rgba(255,255,255,.07);backdrop-filter:blur(6px);color:#fff;padding:14px 30px;border-radius:10px;font-weight:900;font-size:16px;cursor:pointer;border:1.5px solid rgba(255,255,255,.18);transition:all .15s;font-family:'Nunito',sans-serif;}
+.btn-secondary:hover{background:rgba(255,255,255,.13);border-color:var(--green-light);color:var(--green-light);}
+
+/* SECTIONS */
+.section{padding:48px 24px;max-width:1100px;margin:0 auto;}
+.section-title{font-family:'Press Start 2P',monospace;font-size:clamp(11px,1.8vw,16px);color:var(--text);margin-bottom:26px;}
+.section-title .g{color:var(--green-light);}
+.section-title .b{color:var(--blue-light);}
+.section-title .c{color:var(--cyan);}
+
+/* HOME CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;}
+.card{background:var(--bg-card);border:1.5px solid var(--border);border-radius:14px;padding:22px;transition:all .24s;cursor:pointer;position:relative;overflow:hidden;}
+.card:hover{border-color:var(--green);transform:translateY(-4px);box-shadow:0 12px 32px rgba(91,154,60,.15);}
+.card-icon{font-size:32px;margin-bottom:12px;}
+.card-title{font-weight:800;font-size:16px;margin-bottom:6px;color:#fff;}
+.card-desc{font-size:13px;color:var(--text-muted);line-height:1.6;}
+
+/* SKINS */
+.skins-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+@media(max-width:900px){.skins-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:600px){.skins-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:360px){.skins-grid{grid-template-columns:1fr;}}
+.skin-card{background:var(--bg-card);border:1.5px solid var(--border);border-radius:14px;padding:16px 14px;text-align:center;cursor:pointer;transition:all .24s;position:relative;}
+.skin-card:hover{border-color:var(--blue-light);transform:translateY(-4px);box-shadow:0 10px 28px rgba(79,163,247,.12);}
+.skin-preview{width:100%;aspect-ratio:3/4;margin:0 auto 10px;border-radius:10px;background:var(--bg-card2);display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--border);position:relative;}
+.skin-preview img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;}
+.skin-ph{font-size:48px;}
+.skin-add-btn{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;border-radius:10px;font-size:12px;font-weight:800;color:#fff;}
+.skin-card:hover .skin-add-btn{opacity:1;}
+.skin-name{font-size:13px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px;}
+.skin-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-muted);margin-bottom:8px;}
+.skin-stars{color:var(--gold);}
+.skin-free{display:inline-block;background:rgba(91,154,60,.2);color:var(--green-light);font-size:9px;font-weight:900;padding:2px 8px;border-radius:10px;font-family:'Press Start 2P',monospace;position:absolute;top:8px;right:8px;}
+.skin-select-btn{width:100%;padding:7px;border-radius:9px;border:1.5px solid var(--border);background:transparent;color:var(--text-muted);font-size:12px;font-weight:800;cursor:pointer;transition:all .15s;font-family:'Nunito',sans-serif;}
+.skin-select-btn:hover,.skin-select-btn.selected{background:var(--green);border-color:var(--green);color:#fff;}
+.filter-bar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.filter-btn{padding:6px 16px;border-radius:20px;font-weight:700;font-size:13px;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:var(--text-muted);transition:all .15s;font-family:'Nunito',sans-serif;}
+.filter-btn.active,.filter-btn:hover{background:var(--green);border-color:var(--green);color:#fff;}
+.free-banner{background:linear-gradient(135deg,#0a2a0a,#0d1e0d);border:1.5px solid var(--green-dark);border-radius:12px;padding:14px 20px;margin-bottom:20px;display:flex;align-items:center;gap:14px;}
+.free-banner-text{font-size:14px;font-weight:800;color:var(--green-light);}
+.free-banner-sub{font-size:12px;color:var(--text-muted);margin-top:2px;}
+
+/* SERVERS */
+.server-card{background:var(--bg-card);border:1.5px solid var(--border);border-radius:14px;padding:20px;margin-bottom:12px;display:grid;grid-template-columns:54px 1fr auto;gap:16px;align-items:start;cursor:pointer;transition:all .22s;}
+.server-card:hover{border-color:var(--blue-light);transform:translateX(5px);box-shadow:0 6px 24px rgba(42,125,212,.1);}
+.server-icon{width:52px;height:52px;border-radius:10px;background:var(--bg-card2);display:flex;align-items:center;justify-content:center;font-size:26px;border:1px solid var(--border);flex-shrink:0;}
+.server-name{font-weight:800;font-size:16px;margin-bottom:4px;color:#fff;}
+.server-desc{font-size:13px;color:var(--text-muted);line-height:1.55;margin-bottom:8px;}
+.server-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.tag{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;}
+.tag-pvp{background:#2a1010;color:#f87171;}
+.tag-minigames{background:#2a1a2a;color:#d87ef7;}
+.tag-anarchy{background:#1a1a2a;color:var(--blue-light);}
+.tag-rpg{background:#2a200a;color:var(--gold);}
+.tag-skyblock{background:#0a2020;color:var(--cyan);}
+.tag-survival{background:#1a2a10;color:var(--green-light);}
+.tag-ip{background:#1e1e26;color:#8888cc;font-family:monospace;font-size:11px;}
+.server-right{text-align:right;min-width:90px;flex-shrink:0;}
+.player-count{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--green-light);line-height:1.7;}
+.online-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green-light);margin-right:5px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* LEADERBOARD */
+.leaderboard{max-width:900px;}
+.lb-tabs{display:flex;gap:8px;margin-bottom:22px;}
+.lb-tab{padding:9px 22px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;border:1.5px solid var(--border);background:var(--bg-card);color:var(--text-muted);transition:all .15s;font-family:'Nunito',sans-serif;}
+.lb-tab.active{background:var(--green);border-color:var(--green);color:#fff;}
+.lb-row{display:grid;grid-template-columns:40px 28px minmax(120px,200px) 1fr 80px;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;margin-bottom:6px;background:var(--bg-card);border:1.5px solid transparent;transition:all .18s;cursor:pointer;}
+.lb-row:hover{border-color:var(--green);transform:translateX(3px);box-shadow:0 4px 16px rgba(91,154,60,.1);}
+.lb-row.gold{background:#1e1804;border-color:#5c4200;}
+.lb-row.gold:hover{border-color:var(--gold);}
+.lb-row.silver{background:#1a1a1f;border-color:#444;}
+.lb-row.bronze{background:#1c1208;border-color:#502800;}
+.lb-rank{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--text-muted);text-align:center;}
+.lb-rank.r1{color:var(--gold);} .lb-rank.r2{color:#bbb;} .lb-rank.r3{color:#cd7f32;}
+.lb-flag{font-size:16px;text-align:center;}
+.lb-name{font-weight:800;font-size:14px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lb-tiers{display:flex;gap:3px;flex-wrap:wrap;align-items:center;}
+.tier-icon{display:flex;flex-direction:column;align-items:center;gap:1px;}
+.tier-icon svg{width:17px;height:17px;}
+.tier-badge{font-size:7px;font-weight:800;border-radius:3px;padding:1px 3px;font-family:'Press Start 2P',monospace;line-height:1.4;}
+.ht{background:#3d1a00;color:#ff8c42;} .lt{background:#0d2b3a;color:#4fa3f7;}
+.lb-score{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--cyan);text-align:right;white-space:nowrap;}
+.lb-time-sr{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--green-light);text-align:right;}
+.lb-date{font-size:11px;color:var(--text-muted);text-align:right;}
+.lb-header{display:grid;grid-template-columns:40px 28px minmax(120px,200px) 1fr 80px;gap:10px;padding:4px 14px 12px;font-size:11px;font-weight:800;color:var(--text-muted);letter-spacing:.3px;}
+
+/* LAUNCHER */
+.launcher-hero{background:linear-gradient(135deg,#061506,#0d1a0d,#101820);border-radius:18px;padding:52px 48px;text-align:center;border:2px solid var(--green-dark);margin-bottom:32px;position:relative;overflow:hidden;}
+.launcher-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(111,196,68,.07) 0%,transparent 65%);}
+.lh-particle{position:absolute;width:3px;height:3px;border-radius:50%;opacity:0;animation:floatUp 4s ease-in infinite;pointer-events:none;}
+@keyframes floatUp{0%{opacity:0;transform:translateY(70px)}20%{opacity:.8}80%{opacity:.3}100%{opacity:0;transform:translateY(-10px)}}
+.launcher-title{font-family:'Press Start 2P',monospace;font-size:clamp(13px,2.5vw,22px);color:var(--green-light);margin-bottom:12px;position:relative;text-shadow:0 0 24px rgba(111,196,68,.35);}
+.version-badge{display:inline-block;background:rgba(61,110,37,.5);color:#a8e87a;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:800;margin-bottom:20px;position:relative;border:1px solid var(--green-dark);}
+.download-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:28px;position:relative;}
+.dl-btn{background:rgba(255,255,255,.03);border:1.5px solid var(--border);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;transition:all .22s;position:relative;overflow:hidden;}
+.dl-btn:hover{border-color:var(--green-light);background:rgba(111,196,68,.07);transform:translateY(-5px);box-shadow:0 14px 32px rgba(91,154,60,.18);}
+.dl-btn:hover .os-icon{transform:scale(1.2) rotate(-6deg);}
+.dl-btn:hover .os-name{color:var(--green-light);}
+.os-icon{font-size:38px;margin-bottom:10px;display:block;transition:transform .2s;}
+.os-name{font-weight:800;font-size:15px;color:#fff;margin-bottom:4px;}
+.os-ver{font-size:12px;color:var(--text-muted);}
+
+/* AUTH */
+.auth-container{max-width:420px;margin:60px auto;background:var(--bg-card);border:1.5px solid var(--border);border-radius:18px;padding:38px;box-shadow:0 24px 60px rgba(0,0,0,.4);}
+.auth-title{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--green-light);margin-bottom:28px;text-align:center;}
+.form-group{margin-bottom:18px;}
+.form-label{display:block;font-weight:800;font-size:11px;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.form-input{width:100%;background:#161616;border:1.5px solid var(--border);border-radius:9px;padding:12px 14px;color:var(--text);font-family:'Nunito',sans-serif;font-size:15px;outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--green);}
+.form-error{font-size:12px;color:#f87171;margin-top:5px;display:none;}
+.form-error.show{display:block;}
+.form-success{font-size:13px;color:var(--green-light);margin-top:8px;display:none;text-align:center;font-weight:700;}
+.form-success.show{display:block;}
+.form-switch{text-align:center;margin-top:16px;font-size:13px;color:var(--text-muted);}
+.form-switch a{color:var(--blue-light);cursor:pointer;font-weight:700;text-decoration:none;}
+.auth-divider{text-align:center;color:var(--text-muted);font-size:12px;margin:14px 0;position:relative;}
+.auth-divider::before,.auth-divider::after{content:'';position:absolute;top:50%;width:38%;height:1px;background:var(--border);}
+.auth-divider::before{left:0;}.auth-divider::after{right:0;}
+
+/* PROFILE */
+.profile-header{background:linear-gradient(135deg,#071b07,#0a1420,#141414);border-radius:18px;padding:30px;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;margin-bottom:28px;border:1.5px solid #263626;position:relative;overflow:hidden;}
+.profile-header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 0 50%,rgba(91,154,60,.07),transparent 60%);}
+.profile-avatar-wrap{width:88px;height:88px;border-radius:12px;background:var(--bg-card2);display:flex;align-items:center;justify-content:center;border:2px solid var(--green-dark);position:relative;overflow:hidden;cursor:pointer;transition:border-color .2s;flex-shrink:0;}
+.profile-avatar-wrap:hover{border-color:var(--green-light);}
+.profile-avatar-wrap img.av-img{width:100%;height:100%;object-fit:cover;border-radius:10px;}
+.profile-avatar-wrap .av-icon{font-size:46px;}
+.av-hint{position:absolute;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;opacity:0;transition:opacity .2s;}
+.profile-avatar-wrap:hover .av-hint{opacity:1;}
+.profile-username{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--green-light);margin-bottom:8px;}
+.profile-email{font-size:14px;color:var(--text-muted);margin-bottom:12px;}
+.profile-badges{display:flex;gap:8px;flex-wrap:wrap;}
+.pbadge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:800;}
+.pbadge-g{background:rgba(91,154,60,.18);color:var(--green-light);border:1px solid rgba(91,154,60,.3);}
+.pbadge-b{background:rgba(42,125,212,.18);color:var(--blue-light);border:1px solid rgba(42,125,212,.3);}
+.pbadge-c{background:rgba(0,200,224,.12);color:var(--cyan);border:1px solid rgba(0,200,224,.25);}
+.profile-skin-col{text-align:center;flex-shrink:0;}
+.profile-skin-box{width:68px;height:88px;border-radius:10px;background:var(--bg-card2);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden;margin:0 auto 6px;}
+.profile-skin-box img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:14px;margin-bottom:28px;}
+.stat-card{background:var(--bg-card);border:1.5px solid var(--border);border-radius:12px;padding:18px;text-align:center;transition:border-color .2s;}
+.stat-card:hover{border-color:var(--cyan-dark);}
+.stat-value{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--cyan);margin-bottom:6px;}
+.stat-label{font-size:12px;color:var(--text-muted);font-weight:700;}
+
+/* MISC */
+.page-header{padding:36px 24px 14px;max-width:1100px;margin:0 auto;}
+.page-header h1{font-family:'Press Start 2P',monospace;font-size:clamp(11px,2vw,17px);color:var(--text);}
+.page-header p{color:var(--text-muted);margin-top:10px;font-size:14px;}
+.search-bar{display:flex;gap:10px;margin-bottom:18px;max-width:420px;}
+.search-input{flex:1;background:var(--bg-card);border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;color:var(--text);font-family:'Nunito',sans-serif;font-size:14px;outline:none;transition:border-color .2s;}
+.search-input:focus{border-color:var(--blue);}
+.btn-sm{padding:9px 18px;border-radius:9px;font-weight:800;font-size:13px;cursor:pointer;border:none;background:var(--blue);color:#fff;transition:background .15s;font-family:'Nunito',sans-serif;}
+.btn-sm:hover{background:var(--blue-light);}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--bg-card);border:1.5px solid var(--green);border-radius:12px;padding:12px 20px;font-weight:700;font-size:14px;color:var(--green-light);transform:translateY(80px);opacity:0;transition:all .3s;z-index:999;max-width:300px;}
+#toast.show{transform:translateY(0);opacity:1;}
+
+/* FOOTER */
+footer{background:#0a0a0a;border-top:1.5px solid var(--border);padding:26px 24px;text-align:center;font-size:13px;color:var(--text-muted);margin-top:auto;}
+footer a{color:var(--green-light);text-decoration:none;cursor:pointer;}
+
+/* RESPONSIVE */
+@media(max-width:780px){
+  .nav-links,.nav-auth{display:none;}
+  .burger{display:flex;}
+  .profile-header{grid-template-columns:auto 1fr;}.profile-skin-col{display:none;}
+  .lb-row{grid-template-columns:32px 24px minmax(0,1fr) 1fr;}
+  .lb-row>*:last-child{display:none;}
+  .lb-header{display:none;}
+  .server-card{grid-template-columns:44px 1fr;}
+  .server-right{display:none;}
+}
+@media(max-width:480px){
+  .hero{padding:70px 16px 50px;}
+  .launcher-hero{padding:32px 18px;}
+  .section{padding:28px 14px;}
+  .auth-container{margin:30px 12px;padding:28px 20px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" onclick="navigate('home')">⛏ MINEWORLD</div>
+  <div class="nav-links">
+    <div class="nav-link" onclick="navigate('home')" id="nav-home">Главная</div>
+    <div class="nav-link" onclick="navigate('launcher')" id="nav-launcher">Лаунчер</div>
+    <div class="nav-link" onclick="navigate('skins')" id="nav-skins">Скины</div>
+    <div class="nav-link" onclick="navigate('servers')" id="nav-servers">Серверы</div>
+    <div class="nav-link" onclick="navigate('leaderboard')" id="nav-leaderboard">Топ</div>
+  </div>
+  <div class="nav-spacer"></div>
+  <div class="nav-auth">
+    <div id="nav-auth-btns" style="display:flex;gap:6px">
+      <button class="nav-auth-btn btn-login" onclick="navigate('login')">Войти</button>
+      <button class="nav-auth-btn btn-register" onclick="navigate('register')">Регистрация</button>
+    </div>
+    <div id="nav-user-info">
+      <span id="nav-username"></span>
+      <button class="nav-auth-btn btn-login" onclick="navigate('profile')">Профиль</button>
+      <button class="btn-logout" onclick="logout()">Выйти</button>
+    </div>
+  </div>
+  <button class="burger" id="burger" onclick="toggleBurger()"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <div class="nav-link" onclick="navigate('home');closeMobile()">Главная</div>
+  <div class="nav-link" onclick="navigate('launcher');closeMobile()">Лаунчер</div>
+  <div class="nav-link" onclick="navigate('skins');closeMobile()">Скины</div>
+  <div class="nav-link" onclick="navigate('servers');closeMobile()">Серверы</div>
+  <div class="nav-link" onclick="navigate('leaderboard');closeMobile()">Топ игроков</div>
+  <div class="mobile-auth" id="mobile-auth-area"></div>
+</div>
+
+<main>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-title">MineWorld</div>
+    <p class="hero-sub">Твой главный портал по Minecraft — скины, серверы, топ игроков и многое другое</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="navigate('launcher')">⬇ Скачать лаунчер</button>
+      <button class="btn-secondary" onclick="navigate('skins')">Смотреть скины</button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">Что тебя ждёт на <span class="g">MineWorld</span></div>
+    <div class="cards">
+      <div class="card" onclick="navigate('launcher')"><div class="card-icon">🚀</div><div class="card-title">Лаунчер</div><div class="card-desc">Скачай для Windows, Mac или Linux и начни играть прямо сейчас</div></div>
+      <div class="card" onclick="navigate('skins')"><div class="card-icon">🎨</div><div class="card-title">Скины</div><div class="card-desc">Тысячи скинов. Все бесплатно — никаких платных подписок!</div></div>
+      <div class="card" onclick="navigate('servers')"><div class="card-icon">🌐</div><div class="card-title">Серверы</div><div class="card-desc">PvP, анархия, мини-игры, RPG — найди свой любимый сервер</div></div>
+      <div class="card" onclick="navigate('leaderboard')"><div class="card-icon">🏆</div><div class="card-title">Топ игроков</div><div class="card-desc">Мировые рейтинги PvP-чемпионов и Speedrun рекордсменов</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LAUNCHER -->
+<div class="page" id="page-launcher">
+  <div class="section">
+    <div class="launcher-hero">
+      <div class="lh-particle" style="left:8%;animation-delay:0s;background:var(--green-light)"></div>
+      <div class="lh-particle" style="left:22%;animation-delay:.9s;background:var(--blue-light)"></div>
+      <div class="lh-particle" style="left:48%;animation-delay:1.7s;background:var(--green-light)"></div>
+      <div class="lh-particle" style="left:68%;animation-delay:.4s;background:var(--cyan)"></div>
+      <div class="lh-particle" style="left:86%;animation-delay:2.2s;background:var(--green-light)"></div>
+      <div class="version-badge">Версия 1.21.4 — Актуальная</div>
+      <div class="launcher-title">Minecraft Launcher</div>
+      <p style="color:#aaa;font-size:15px;max-width:520px;margin:0 auto;position:relative">Официальный лаунчер MineWorld — управляй версиями, профилями и модами. Бесплатно.</p>
+      <div class="download-options">
+        <div class="dl-btn" onclick="showToast('⬇ Загрузка Windows...')">
+          <span class="os-icon">🪟</span><div class="os-name">Windows</div><div class="os-ver">.exe · 64-bit · 88 MB</div>
+        </div>
+        <div class="dl-btn" onclick="showToast('⬇ Загрузка macOS...')">
+          <span class="os-icon">🍎</span><div class="os-name">macOS</div><div class="os-ver">.dmg · Intel &amp; Apple M</div>
+        </div>
+        <div class="dl-btn" onclick="showToast('⬇ Загрузка Linux...')">
+          <span class="os-icon">🐧</span><div class="os-name">Linux</div><div class="os-ver">.deb / .tar.gz</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-title">Что входит в <span class="g">лаунчер</span></div>
+    <div class="cards">
+      <div class="card"><div class="card-icon">🗂</div><div class="card-title">Все версии</div><div class="card-desc">От 1.0 до последнего снапшота</div></div>
+      <div class="card"><div class="card-icon">🧩</div><div class="card-title">Моды одним кликом</div><div class="card-desc">Forge, Fabric, NeoForge без настроек</div></div>
+      <div class="card"><div class="card-icon">👤</div><div class="card-title">Несколько профилей</div><div class="card-desc">Отдельный профиль под каждый модпак</div></div>
+      <div class="card"><div class="card-icon">💾</div><div class="card-title">Авто-обновление</div><div class="card-desc">Лаунчер обновляется сам автоматически</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SKINS -->
+<div class="page" id="page-skins">
+  <div class="page-header"><h1>Каталог скинов</h1><p>Популярные и уникальные скины сообщества — все бесплатно</p></div>
+  <div class="section" style="padding-top:0">
+    <div class="free-banner">
+      <div style="font-size:22px">🎁</div>
+      <div><div class="free-banner-text">Все скины абсолютно бесплатно!</div><div class="free-banner-sub">Скачивай и используй без ограничений — никаких платных подписок</div></div>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterSkins(this,'all')">Все</button>
+      <button class="filter-btn" onclick="filterSkins(this,'popular')">Популярные</button>
+      <button class="filter-btn" onclick="filterSkins(this,'new')">Новинки</button>
+      <button class="filter-btn" onclick="filterSkins(this,'anime')">Аниме</button>
+      <button class="filter-btn" onclick="filterSkins(this,'pvp')">PvP</button>
+      <button class="filter-btn" onclick="filterSkins(this,'dark')">Тёмные</button>
+    </div>
+    <div class="search-bar">
+      <input class="search-input" placeholder="Поиск скина..." id="skin-search" oninput="renderSkins()">
+      <button class="btn-sm" onclick="renderSkins()">Найти</button>
+    </div>
+    <div class="skins-grid" id="skins-grid"></div>
+  </div>
+</div>
+
+<!-- SERVERS -->
+<div class="page" id="page-servers">
+  <div class="page-header"><h1>Серверы</h1><p>Лучшие Minecraft-серверы с онлайн-статусом и описанием жанров</p></div>
+  <div class="section" style="padding-top:0" id="servers-list"></div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="page" id="page-leaderboard">
+  <div class="page-header"><h1>Топ игроков</h1><p>Мировые рейтинги PvP и Speedrun</p></div>
+  <div class="section" style="padding-top:0">
+    <div class="lb-tabs">
+      <button class="lb-tab active" onclick="setLbTab(this,'pvp')">⚔ PvP (MCTiers)</button>
+      <button class="lb-tab" onclick="setLbTab(this,'speedrun')">⚡ Speedrun</button>
+    </div>
+    <div class="leaderboard">
+      <div class="lb-header" id="lb-header"></div>
+      <div id="lb-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="page" id="page-register">
+  <div class="auth-container">
+    <div class="auth-title">РЕГИСТРАЦИЯ</div>
+    <div class="form-group"><label class="form-label">Никнейм</label><input class="form-input" id="reg-username" placeholder="Steve123" maxlength="16"><div class="form-error" id="reg-username-err">Минимум 3 символа</div></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="reg-email" type="email" placeholder="example@mail.com"><div class="form-error" id="reg-email-err">Введите корректный email</div></div>
+    <div class="form-group"><label class="form-label">Пароль</label><input class="form-input" id="reg-password" type="password" placeholder="Минимум 6 символов"><div class="form-error" id="reg-password-err">Пароль слишком короткий</div></div>
+    <div class="form-group"><label class="form-label">Повторите пароль</label><input class="form-input" id="reg-password2" type="password" placeholder="Повторите пароль"><div class="form-error" id="reg-password2-err">Пароли не совпадают</div></div>
+    <button class="btn-primary" style="width:100%;margin-top:4px" onclick="doRegister()">Создать аккаунт</button>
+    <div class="form-success" id="reg-success">✅ Аккаунт создан! Входим...</div>
+    <div class="form-switch">Уже есть аккаунт? <a onclick="navigate('login')">Войти</a></div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="page" id="page-login">
+  <div class="auth-container">
+    <div class="auth-title">ВХОД</div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="login-email" type="email" placeholder="example@mail.com"></div>
+    <div class="form-group"><label class="form-label">Пароль</label><input class="form-input" id="login-password" type="password" placeholder="Ваш пароль"></div>
+    <div class="form-error" id="login-err">Неверный email или пароль</div>
+    <button class="btn-primary" style="width:100%;margin-top:10px" onclick="doLogin()">Войти</button>
+    <div class="auth-divider">или</div>
+    <div class="form-switch">Нет аккаунта? <a onclick="navigate('register')">Зарегистрироваться</a></div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="page" id="page-profile">
+  <div class="section">
+    <div class="profile-header">
+      <div class="profile-avatar-wrap" onclick="document.getElementById('av-upload').click()">
+        <span class="av-icon" id="av-icon">🎮</span>
+        <div class="av-hint">Сменить</div>
+        <input type="file" id="av-upload" accept="image/*" style="display:none" onchange="handleAvatar(this)">
+      </div>
+      <div style="position:relative">
+        <div class="profile-username" id="profile-uname">—</div>
+        <div class="profile-email" id="profile-email-show">—</div>
+        <div class="profile-badges">
+          <span class="pbadge pbadge-g">✅ Участник</span>
+          <span class="pbadge pbadge-b">🎮 Игрок</span>
+          <span class="pbadge pbadge-c" id="skin-badge" style="display:none">🎨 Скин активен</span>
+        </div>
+      </div>
+      <div class="profile-skin-col">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;font-weight:700">Активный скин</div>
+        <div class="profile-skin-box" id="profile-skin-box"><span id="pskin-icon">❓</span></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:5px" id="pskin-name">Не выбран</div>
+      </div>
+    </div>
+    <div class="section-title">Статистика</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-value" id="stat-skins">0</div><div class="stat-label">Скинов сохранено</div></div>
+      <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Часов в игре</div></div>
+      <div class="stat-card"><div class="stat-value">—</div><div class="stat-label">Любимый сервер</div></div>
+      <div class="stat-card"><div class="stat-value" id="stat-join">—</div><div class="stat-label">Дата регистрации</div></div>
+    </div>
+    <div class="section-title">Настройки</div>
+    <div style="max-width:420px">
+      <div class="form-group"><label class="form-label">Никнейм</label><input class="form-input" id="profile-edit-uname"></div>
+      <button class="btn-primary" onclick="saveProfile()">Сохранить изменения</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<div id="toast"></div>
+
+<footer>
+  <p>© 2025 MineWorld — неофициальный фан-портал. Minecraft является торговой маркой Mojang Studios.</p>
+  <p style="margin-top:8px">
+    <a onclick="navigate('home')">Главная</a> · <a onclick="navigate('launcher')">Лаунчер</a> · <a onclick="navigate('skins')">Скины</a> · <a onclick="navigate('servers')">Серверы</a> · <a onclick="navigate('leaderboard')">Топ</a>
+  </p>
+</footer>
+
+<script>
+/* STATE */
+let currentUser=JSON.parse(localStorage.getItem('mw_user')||'null');
+let users=JSON.parse(localStorage.getItem('mw_users')||'[]');
+let selSkinName=localStorage.getItem('mw_sel_skin')||'';
+let curFilter='all';
+
+/* BURGER */
+function toggleBurger(){
+  document.getElementById('burger').classList.toggle('open');
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+function closeMobile(){
+  document.getElementById('burger').classList.remove('open');
+  document.getElementById('mobile-menu').classList.remove('open');
+}
+
+/* NAV */
+function updateNavAuth(){
+  const loggedIn=!!currentUser;
+  document.getElementById('nav-auth-btns').style.display=loggedIn?'none':'flex';
+  document.getElementById('nav-user-info').style.display=loggedIn?'flex':'none';
+  if(loggedIn) document.getElementById('nav-username').textContent=currentUser.username;
+  updateMobileAuth();
+}
+function updateMobileAuth(){
+  const a=document.getElementById('mobile-auth-area');
+  if(currentUser){
+    a.innerHTML=`<div style="color:var(--green-light);font-weight:800;padding:6px 12px;">${currentUser.username}</div>
+    <div class="nav-link" onclick="navigate('profile');closeMobile()">Профиль</div>
+    <div class="nav-link" style="color:#f87171" onclick="logout();closeMobile()">Выйти</div>`;
+  } else {
+    a.innerHTML=`<button class="nav-auth-btn btn-login" style="width:100%;margin-bottom:8px" onclick="navigate('login');closeMobile()">Войти</button>
+    <button class="nav-auth-btn btn-register" style="width:100%" onclick="navigate('register');closeMobile()">Регистрация</button>`;
+  }
+}
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  const el=document.getElementById('page-'+page);
+  if(el)el.classList.add('active');
+  const nl=document.getElementById('nav-'+page);
+  if(nl)nl.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(page==='profile')refreshProfile();
+}
+function logout(){currentUser=null;localStorage.removeItem('mw_user');updateNavAuth();navigate('home');showToast('До свидания! 👋');}
+
+/* AUTH */
+function doRegister(){
+  const un=document.getElementById('reg-username').value.trim();
+  const em=document.getElementById('reg-email').value.trim();
+  const pw=document.getElementById('reg-password').value;
+  const pw2=document.getElementById('reg-password2').value;
+  let ok=true;
+  ['reg-username-err','reg-email-err','reg-password-err','reg-password2-err'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  if(un.length<3){document.getElementById('reg-username-err').classList.add('show');ok=false;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){document.getElementById('reg-email-err').classList.add('show');ok=false;}
+  if(pw.length<6){document.getElementById('reg-password-err').classList.add('show');ok=false;}
+  if(pw!==pw2){document.getElementById('reg-password2-err').classList.add('show');ok=false;}
+  if(!ok)return;
+  if(users.find(u=>u.email===em)){document.getElementById('reg-email-err').textContent='Email уже используется';document.getElementById('reg-email-err').classList.add('show');return;}
+  const u={username:un,email:em,password:pw,joinDate:new Date().toLocaleDateString('ru')};
+  users.push(u);localStorage.setItem('mw_users',JSON.stringify(users));
+  document.getElementById('reg-success').classList.add('show');
+  setTimeout(()=>{document.getElementById('reg-success').classList.remove('show');currentUser=u;localStorage.setItem('mw_user',JSON.stringify(u));updateNavAuth();navigate('profile');showToast('Добро пожаловать, '+un+'!');},1400);
+}
+function doLogin(){
+  const em=document.getElementById('login-email').value.trim();
+  const pw=document.getElementById('login-password').value;
+  document.getElementById('login-err').classList.remove('show');
+  const u=users.find(x=>x.email===em&&x.password===pw);
+  if(!u){document.getElementById('login-err').classList.add('show');return;}
+  currentUser=u;localStorage.setItem('mw_user',JSON.stringify(u));updateNavAuth();navigate('profile');showToast('Привет, '+u.username+'!');
+}
+function saveProfile(){
+  if(!currentUser)return;
+  const n=document.getElementById('profile-edit-uname').value.trim();
+  if(n.length<2)return;
+  currentUser.username=n;
+  localStorage.setItem('mw_user',JSON.stringify(currentUser));
+  const i=users.findIndex(u=>u.email===currentUser.email);
+  if(i>=0){users[i]=currentUser;localStorage.setItem('mw_users',JSON.stringify(users));}
+  updateNavAuth();showToast('Профиль сохранён!');
+}
+
+/* AVATAR */
+function handleAvatar(input){
+  if(!input.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const wrap=document.getElementById('profile-avatar-wrap').querySelector('.profile-avatar-wrap')||document.getElementById('profile-avatar-wrap');
+    const icon=wrap.querySelector('.av-icon');
+    let img=wrap.querySelector('.av-img');
+    if(!img){img=document.createElement('img');img.className='av-img';img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px;';wrap.prepend(img);}
+    img.src=e.target.result;
+    if(icon)icon.style.display='none';
+    showToast('Аватар обновлён!');
+  };
+  r.readAsDataURL(input.files[0]);
+}
+
+/* PROFILE REFRESH */
+function refreshProfile(){
+  if(!currentUser)return;
+  document.getElementById('profile-uname').textContent=currentUser.username;
+  document.getElementById('profile-email-show').textContent=currentUser.email;
+  document.getElementById('profile-edit-uname').value=currentUser.username;
+  document.getElementById('stat-join').textContent=currentUser.joinDate||'—';
+  const saved=JSON.parse(localStorage.getItem('mw_saved_skins')||'[]');
+  document.getElementById('stat-skins').textContent=saved.length;
+  if(selSkinName){
+    document.getElementById('pskin-name').textContent=selSkinName;
+    document.getElementById('skin-badge').style.display='inline-block';
+    const sk=SKINS.find(s=>s.name===selSkinName);
+    const box=document.getElementById('profile-skin-box');
+    box.innerHTML=sk?`<img src="${sk.img}" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;">`:'❓';
+  }
+}
+
+/* TOAST */
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* SKINS DATA */
+const SKINS=[
+  {name:'hiruai',      img:'https://s.namemc.com/3d/skin/body.png?id=4765dcb1be360c7c&model=slim&width=320&height=320&bg1=ffffff&bg2=f4f4f4&shadow_color=000&shadow_radius=9&shadow_x=-12&shadow_y=5',      stars:219, days:'6.9д', tags:['anime','dark','popular']},
+  {name:'sweetily',    img:'https://avatars.mds.yandex.net/i?id=15e029732da642851e81c444d81412a6a0e67cf4-9220933-images-thumbs&n=13',    stars:228, days:'8.0д', tags:['anime','popular']},
+  {name:'PhoenixRise', img:'https://yandex-images.clstorage.net/h5nO5Q101/8003b5QbPOF/oTofncqcFO9r1KoHW1rtXBzpJhehswwGaujeG8qC7oKaecLKaR8b1ETogCugEe6BUbtNzQZnmZNIF5ruByxmlLWqiw0YXNXtL0btA8ue7h9MKiODMjIf0uho304EWDPLk7dc0PbXkQrWfYK_IFc9l0FgVghQPhqZmd1RIksycoNivRQQxM9U6OLNroldnapZx6yi3rT8HonqNUlZiVc2Rd8ynRfx1F3HHjbC_GMVrxSFZBgc2DIfG1VWHiYItfuKazvdH8jFXCKtSagJnF-g3o8v5RA3OxqF6v7D0AYcdcoWcpXXN5DdxxS8RThg3CQRiWTV21-23xBT2x1gQf-1wGkyXhoESt2r60wgA5CaZ5EEqWeRO_cRBqF0ClOL1fNNmLMclnld2kRZuE07axWjHQHuGVwevhtXH1WdZIKzv4qn_tmdTYkaJGoFL4xdkuKUBOIsEHHw1wHptMIXSBc9AF_wH5Z82lgDknaINOgSIJ4HrlzSnrnUEF1a3axIfnOKojUVlA8G1C3kjK-FVlju1g6jYx90_9WG6nMO0U9Xv8Ze_d-R-NTaQtY7jTfqGiITjW1VGVFxEpBWU9Sigf42SKE901RAy9Jg5c7hDF0Wpx8O4GVUPjxeSmX1xVJBlD9HE3mSF_8akAWd90d9YtVqGwOh1RkauFtUVF7Vogg0coNttRrVTYaU7GSE6YNVXe5eAuhvnD_w24xieoLfg154Q1Jx3lf93B0J2zmMs6nTq5RKpJwQ1LrUkJbTFm7JfHYCbLfZW04GnqLqBebPVVBpWs_q5dTxvRqMZrcL1MmadcjXspGefpAahJV1irPhVOyTi2ObXNyx1ZhfFR1rRjP9Re03XtuKhFov5ImqSl3QbhiF7mcS_3WQDih3D9-DXz9IF7RWFraa2YMS_oM8INLk1w2l354RcVwb2ZWc4IJ6-Mvl8RlTDAsbbqsPrMfRGqAWiywkE7w9Gkon-8dWSE', stars:195, days:'3.2д', tags:['popular','new']},
+  {name:'ShadowX',     img:'https://yandex-images.clstorage.net/h5nO5Q101/8003b5QbPOF/oTofncqcFO9r1KoHW1rtXBzpJhehswwGaujem0oDbYMNLUOJqAhOABC8wat1Ee-UEjoZmQcyjQbcg5ruByxmlXVqCsza3NXtL0btA8ue7h9MKiODMeYPkOQwQ1KDGDBPUXFdV_reGMBRe9K8557hxYXj2lOWeN0a1RqUaYB9OAmr_9yfw4UVYCpBagTQHemWCefiH3O7mYdpP0bcz53xiFZykZoylViDEjlAPyOar9EN79_RWvOSHpadHWCJ-_EGp_XUVYwBE-Drg2CDmJ6uWIog5hNzcBMO5nQFUwbd-UiQNhGaOB_fRxHwyzovmmIWimsf2lx-kVjf11Mqi_JyA2t6VdzKBJvq50anzBMYLNmG7O2QOPrajWu9g9SIHHAJ3vsWGXUb10QaOUw2pxCukctj250Q8BFcHJtZYEU-9YQiuZJTS02UZSpOIskTU2dYzOsrl3A6Esmof02ZT19zCdt8lF6-1RJLmT7PtaFQ6x9LZBTaUv9RlNZWlWBA9TmNYDZcWsXEFGwhhC6LGRIoV8nkKRBz_d4Prz_PX05Ssw5fchYf-pgXSJs2zTgrk-LUhKzSWln2WJof1tCiQ_3_TS_7WhfEhlrlKspnQhlRLhyDJ6Lc_HsVjKH8T94D1v6IWLxcWLFU3QIT-YUwpV9i1M9lm55b-1malhyUaY91NswithybRcxSaiKBLgMVWSTUgusnGvv0UgFjNgjaQt6yyFp60VT3mhbM2P9Ev-xaK90BZxRamXaaVldUkOiOd_VCITYW1ctNXSYijKkH2FuunEym5hr_OdsKKfIFUccd_QHZNtbZudYQzJB4A7gtnSyRCWwVUlCwkVPYGxuvD_dywuW00ljFwRGjKgyuRZJfLFpCbmyYsfnfAWM3T9EHGzqJETwV3j5dGUNR_gv8q1toU8SsnNHWMBDYHFIeIQcxNUpjO5MZikcXLqbGYEucnW9bASbm3L51F4ioM49fTk',     stars:180, days:'5.1д', tags:['dark','pvp']},
+  {name:'NeonCat',     img:'https://avatars.mds.yandex.net/i?id=5347fb2fc60edaf9ab1d86957e9cb274_sr-4079491-images-thumbs&n=13',     stars:162, days:'2.8д', tags:['anime','new']},
+  {name:'IceDragon',   img:'https://yandex-images.clstorage.net/h5nO5Q101/8003b5QbPOF/oTofncqcFO9r1KoHW1rtXBzpJhehswwGaujLzl8B-1WarFfJ_B7aFQZr1b91RK6BB3pZjQbmTAbdw5ruByxnlLUqi8yYGwTsLEdthlwIqRgKKefWY_LMkH8wRNKD33RIF7Le1jcYGwLRPIcto9eh2lftlZvZ9hOWVR9Ya4D88cvo9Z8aCMJdLKFCagFbEyofg2wqF_-wkQZovUvXDZPxidC13Rr60FBCkn_FvyATpZRDZZmeWzqY2VFc3-KJ9XcC5_mVEsKN2Sohg6gL3FupWE3v7RPzsFqM4TIAlIJasYEQc5ma-traxVZ8DDQlH6VZhOIdXlA8FdoXFZWsw_d-geI1GpNLy9yiK49tzJPQL9rM4yEYcPvQRWK_yRIF1HAIUT1UnXmX3s1Vd8WzKZcvlQOjFZoXcJtaE9bZpok5sgZlfNlUxEqVraRCZUmW0GSRTakm3nezEI0mfAvcSBMzC1E40x8-XBAIWvTCMKqRb9CNIxJVUDKUGtscFGqJPHnKbD5Wms3EHC2tSa9F1Nol3kKsKdzwsNdB4HtLXo4SPstWvN2dfxhdDVn2yjInG6zZRuzak9A5nRPV1ZQvSz9xDKxxm5yAxV5jJELhDB3aZtgJ5upXPD9RimN1iN4PX7qG0LsT1zhTkccTfgV6L5VgWUanE9oUO5AS1Vxea4Dz-cUtfNbaDEQUa6tKqkVc1m7Swecm0vo43s3ut0KZCx6yypC51Vo0FV8M3bUDu6DcZRBPaRFV0Pkd0RmdFm8B8vsGo39W0ELKlWTnSqfCWBtsWIkpaxP6PBNE5f2GlICbcYVZOplduVsTCt39hPynHaIXA2EaVNgw29ocElnkRnN7gSO71BTPxBkoYkInxRpRaNpPJ6OZeHLTQO63Q94AW3dC0fKTnr7cmANSPAL045tkU8Gs2t1btltbl9YQ4ch7vcarPVtVjoufLu_O7QsUX6qZTmTrEzx9X4hnfEcejg',   stars:154, days:'7.4д', tags:['popular']},
+  {name:'StarlightK',  img:'https://yandex-images.clstorage.net/h5nO5Q101/8003b5QbPOF/oTofncqcFO9r1KoHW1rtXBzpJhehswwGaujdDMoC-oJOboOIPR9OVIT9QH910DvVE7pMmUYnzIaJw9ruByxmlbSrC0wbnNXtL0btA8ue7h9MKiODMeYPkOQwQ1KDGDBPUXFdV_reGMBRe9K8557hxYXj2lOWeN0a1RqUaYB9OAmr_9yfw4UVYCpBagTQHemWCefiH3O7mYdpP0bcz53xiFZykZoylViDEjlAPyOar9EN79_RWvOSHpadHWCJ-_EGp_XUVYwBE-Drg2CDmJ6uWIog5hNzcBMO5nQFUwbd-UiQNhGaOB_fRxHwyzovmmIWimsf2lx-kVjf11Mqi_JyA2t6VdzKBJvq50anzBMYLNmG7O2QOPrajWu9g9SIHHAJ3vsWGXUb10QaOUw2pxCukctj250Q8BFcHJtZYEU-9YQiuZJTS02UZSpOIskTU2dYzOsrl3A6Esmof02ZT19zCdt8lF6-1RJLmT7PtaFQ6x9LZBTaUv9RlNZWlWBA9TmNYDZcWsXEFGwhhC6LGRIoV8nkKRBz_d4Prz_PX05Ssw5fchYf-pgXSJs2zTgrk-LUhKzSWln2WJof1tCiQ_3_TS_7WhfEhlrlKspnQhlRLhyDJ6Lc_HsVjKH8T94D1v6IWLxcWLFU3QIT-YUwpV9i1M9lm55b-1malhyUaY91NswithybRcxSaiKBLgMVWSTUgusnGvv0UgFjNgjaQt6yyFp60VT3mhbM2P9Ev-xaK90BZxRamXaaVldUkOiOd_VCITYW1ctNXSYijKkH2FuunEym5hr_OdsKKfIFUccd_QHZNtbZudYQzJB4A7gtnSyRCWwVUlCwkVPYGxuvD_dywuW00ljFwRGjKgyuRZJfLFpCbmyYsfnfAWM3T9EHGzqJETwV3j5dGUNR_gv8q1toU8SsnNHWMBDYHFIeIQcxNUpjO5MZikcXLqbGYEucnW9bASbm3L51F4ioM49fTk',  stars:148, days:'1.2д', tags:['anime','new']},
+  {name:'DarkAnime',   img:'https://avatars.mds.yandex.net/i?id=8a45de031c5a6d247b84c89eefe351ca_sr-4576423-images-thumbs&n=13',   stars:140, days:'4.6д', tags:['anime','dark']},
+  {name:'PvPKing',     img:'https://avatars.mds.yandex.net/i?id=b6a1b93b663b83be459f7697841f83e4_sr-9873353-images-thumbs&n=13',     stars:133, days:'9.1д', tags:['pvp','popular']},
+  {name:'MythicAlex',  img:'https://yandex-images.clstorage.net/h5nO5Q101/8003b5QbPOF/oTofncqcFO9r1KoHW1rtXBzpJhehswwGaujKDgoXb8JNLJYc_cqPVMRoVCs1hW7AEjpMjUYzDRIJFsAr16pm1jQ-jI8aWgI7e9F_BVubrdtLueJQtzIbQPp8HE6fWDRLk3AY17AUEosbu4F9oBBoBgUpFheCMFVR1lOfrss3voFiPN3Sh8UXbSmK5sXWnqpcTKJhVz531oFmPkHYiNU7Th08nRZ3ExFH1nPKPeNTKpSG7RJZlrhZVFSfFOHPdDkIazVbG4jJHWXjxWLDVl9oVsvq4hDw9BGFaj6KUgFacA2S9d0et9VVx9Z5QLonUOMfg-ESlFE_3ZRfmZniiT1zRiE3UpiNBZLkaoNnS1xTrZGEYWSScfjdjul1AJuC17mLFXscl_abmMBVNESyJFsqmI9pmFjWftVQGNUXYo3-P0xr-Z4fCkxRI-UCLkTTnqUUgWEv2fCy2kjuPcBTxhR7RVi8X5T2nh9CEv-KdyvYLRsMb9gdWP7Sn1-XGCJFNPKAa_xV0wMO3u3sjKfE2pVvGMNrbpb_t9VKaT4HnwATO8eevVJU8RoRwFO7x3Io2iUZgeUbFJMxGlnfnBErS_1yxan_XRXDQRProY3lilOeIVEKay2QtP0WwaWxgVSDHfhHH_DWGXcd34oU8Au4YlLqUYlr15STetMQG54cKkt0uIFiM9XcQkxerS0Mr4LclmoYS2clmnz82kRjtg4TDt8yABux3lU3HxkHGLbFc6yZ7JAGItLdmrTRn99ckemHtfCF4zLXH8xP3qdjgi6NkJZnn0-qJxA0MpeFY7LDmgWV9g2QNB0a_pxVAJX4iXWs0WvXAeMV2ta82p7XlVfigjq_DqSzV5hMi1xj7oyiwRWe55gN4COS8jxfD-H8A54O3zNHEPQb3XZUX8OSfwJ8IxDt30Vl054UcRoXVBPXYwn-9gsqu5HfxA3TIq_DJMeYEi1WA-7h0fN_F4Wl849Whw',  stars:121, days:'6.0д', tags:['new']},
+  {name:'VoidWalker',  img:'https://avatars.mds.yandex.net/i?id=da1a23ebb182e10e0e64aed53ed52938e9465b1e-16407342-images-thumbs&n=13',  stars:118, days:'3.5д', tags:['dark','pvp']},
+  {name:'CrimsonBow',  img:'https://avatars.mds.yandex.net/i?id=5153b57c210eac9243fece21c2e627d7_sr-4335903-images-thumbs&n=13',  stars:107, days:'2.1д', tags:['pvp']},
+];
+
+function filterSkins(btn,f){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');curFilter=f;renderSkins();
+}
+
+function renderSkins(){
+  const q=(document.getElementById('skin-search').value||'').toLowerCase();
+  const data=SKINS.filter(s=>{
+    const mf=curFilter==='all'||s.tags.includes(curFilter);
+    const ms=!q||s.name.toLowerCase().includes(q);
+    return mf&&ms;
+  });
+  const saved=JSON.parse(localStorage.getItem('mw_saved_skins')||'[]');
+  const grid=document.getElementById('skins-grid');
+  if(!data.length){grid.innerHTML='<p style="color:var(--text-muted);grid-column:1/-1;padding:20px 0">Скины не найдены</p>';return;}
+  grid.innerHTML=data.map(s=>{
+    const isSel=selSkinName===s.name;
+    return `<div class="skin-card">
+      <div class="skin-free">FREE</div>
+      <div class="skin-preview" id="sprev-${s.name}">
+        <img src="${s.img}" alt="${s.name}" onerror="this.style.display='none'">
+        <label class="skin-add-btn" for="simgup-${s.name}" style="cursor:pointer">+ Своя картинка</label>
+        <input type="file" id="simgup-${s.name}" accept="image/*" style="display:none" onchange="setSkinImg('${s.name}',this)">
+      </div>
+      <div class="skin-name">${s.name}</div>
+      <div class="skin-meta"><span class="skin-stars">★ ${s.stars}</span><span>${s.days}</span></div>
+      <button class="skin-select-btn${isSel?' selected':''}" onclick="selectSkin('${s.name}',this)">${isSel?'✓ Активен':'Выбрать'}</button>
+    </div>`;
+  }).join('');
+}
+
+function setSkinImg(name,input){
+  if(!input.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const prev=document.getElementById('sprev-'+name);
+    if(prev){
+      prev.innerHTML=`<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;">
+      <label class="skin-add-btn" for="simgup-${name}" style="cursor:pointer">Сменить</label>
+      <input type="file" id="simgup-${name}" accept="image/*" style="display:none" onchange="setSkinImg('${name}',this)">`;
+    }
+    showToast('Изображение скина обновлено!');
+  };
+  r.readAsDataURL(input.files[0]);
+}
+
+function selectSkin(name,btn){
+  selSkinName=name;localStorage.setItem('mw_sel_skin',name);
+  let saved=JSON.parse(localStorage.getItem('mw_saved_skins')||'[]');
+  if(!saved.includes(name)){saved.push(name);localStorage.setItem('mw_saved_skins',JSON.stringify(saved));}
+  document.querySelectorAll('.skin-select-btn').forEach(b=>{b.classList.remove('selected');b.textContent='Выбрать';});
+  btn.classList.add('selected');btn.textContent='✓ Активен';
+  showToast('Скин «'+name+'» выбран!');
+}
+
+/* SERVERS */
+const SERVERS=[
+  {icon:'⚔',name:'Hypixel',ip:'mc.hypixel.net',players:'98,432',
+   desc:'Крупнейший сервер в мире. SkyWars, BedWars, Murder Mystery и 20+ мини-игр. Java Edition.',
+   tags:['pvp','minigames'],online:true},
+  {icon:'🏰',name:'CubeCraft',ip:'play.cubecraft.gg',players:'42,105',
+   desc:'EggWars, SkyWars, Tower Defence. Поддержка Bedrock и Java Edition.',
+   tags:['pvp','minigames'],online:true},
+  {icon:'🌿',name:'2b2t',ip:'2b2t.org',players:'1,200',
+   desc:'Легендарный сервер анархии без правил и модераторов. Существует с 2010 года.',
+   tags:['anarchy'],online:true},
+  {icon:'🎮',name:'Mineplex',ip:'us.mineplex.com',players:'8,900',
+   desc:'Классические мини-игры с уникальными режимами. Поддержка Bedrock и Java.',
+   tags:['minigames'],online:true},
+  {icon:'🌊',name:'Wynncraft',ip:'play.wynncraft.com',players:'5,340',
+   desc:'Полноценная MMORPG на движке Minecraft. Квесты, классы, боссы и открытый мир.',
+   tags:['rpg'],online:true},
+  {icon:'🔮',name:'Complex Gaming',ip:'hub.playcomplexgaming.com',players:'11,200',
+   desc:'SkyBlock, Factions, Prison. Активное сообщество и регулярные ивенты.',
+   tags:['skyblock'],online:false},
+  {icon:'🛡',name:'Minemen Club',ip:'minemen.club',players:'3,800',
+   desc:'Соревновательный PvP-сервер. UHC, Crystal PvP, SMP. Рейтинговые матчи.',
+   tags:['pvp'],online:true},
+];
+const TLABELS={pvp:'PvP',minigames:'Мини-игры',anarchy:'Анархия',rpg:'RPG',skyblock:'SkyBlock',survival:'Выживание'};
+
+function renderServers(){
+  document.getElementById('servers-list').innerHTML=SERVERS.map(s=>`
+    <div class="server-card" onclick="copyIP('${s.ip}')">
+      <div class="server-icon">${s.icon}</div>
+      <div>
+        <div class="server-name">${s.name}</div>
+        <div class="server-desc">${s.desc}</div>
+        <div class="server-tags">
+          ${s.tags.map(t=>`<span class="tag tag-${t}">${TLABELS[t]||t}</span>`).join('')}
+          <span class="tag tag-ip">${s.ip}</span>
+        </div>
+      </div>
+      <div class="server-right">
+        <div class="player-count">${s.online?'<span class="online-dot"></span>':''}${s.players}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px">${s.online?'онлайн':'оффлайн'}</div>
+        <div style="font-size:10px;color:#555;margin-top:10px">📋 Нажми чтобы скопировать IP</div>
+      </div>
+    </div>`).join('');
+}
+function copyIP(ip){navigator.clipboard.writeText(ip).catch(()=>{});showToast('IP скопирован: '+ip);}
+
+/* LEADERBOARD */
+const ICONS={
+  sword:`<svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 16L13 7M13 7H9M13 7V11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4.5" cy="15.5" r="1.5" fill="currentColor" opacity=".55"/></svg>`,
+  axe:`<svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 15L13 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13 7L16.5 3.5L16.5 9.5Z" fill="currentColor" opacity=".8"/></svg>`,
+  bow:`<svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 4Q14 10 5 16" stroke="currentColor" stroke-width="1.8" fill="none"/><line x1="5" y1="4" x2="5" y2="16" stroke="currentColor" stroke-width="1" opacity=".45"/><line x1="9" y1="10" x2="16" y2="10" stroke="currentColor" stroke-width="1.4"/><path d="M14 8L16 10L14 12" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>`,
+  rod:`<svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="4" y1="16" x2="13" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="6" r="3" fill="currentColor" opacity=".65"/></svg>`,
+  crystal:`<svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="10,2 16,9 10,18 4,9" stroke="currentColor" stroke-width="1.4" fill="currentColor" opacity=".22"/><polygon points="10,2 16,9 10,13 4,9" stroke="currentColor" stroke-width="1" fill="currentColor" opacity=".5"/></svg>`,
+  pot:`<svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="10" cy="13" rx="5" ry="4" stroke="currentColor" stroke-width="1.5"/><path d="M8 10Q10 5 12 10" stroke="currentColor" stroke-width="1.5" fill="none"/><line x1="10" y1="5" x2="10" y2="2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  totem:`<svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="7" y="3" width="6" height="14" rx="2" stroke="currentColor" stroke-width="1.4"/><line x1="4" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="1.2"/><circle cx="10" cy="6.5" r="1.5" fill="currentColor" opacity=".65"/></svg>`,
+};
+const ICOL={sword:'#e0e0e0',axe:'#c8a060',bow:'#80c050',rod:'#4fa3f7',crystal:'#c878f0',pot:'#58c8d8',totem:'#f0c040'};
+const TLCOL={HT1:'#ff8c42',HT2:'#ff7040',HT3:'#e85030',LT1:'#4fa3f7',LT2:'#2a7dd4'};
+
+const PVP_LB=[
+  {rank:1,flag:'🇺🇸',name:'ItzRealJoker',score:9840,tiers:[{t:'sword',l:'HT1'},{t:'axe',l:'HT1'},{t:'bow',l:'HT1'},{t:'rod',l:'LT1'},{t:'crystal',l:'HT1'},{t:'pot',l:'HT1'},{t:'totem',l:'LT1'}]},
+  {rank:2,flag:'🇯🇵',name:'kihonneko72',score:9610,tiers:[{t:'sword',l:'HT3'},{t:'axe',l:'HT1'},{t:'bow',l:'HT1'},{t:'rod',l:'HT1'},{t:'crystal',l:'HT1'},{t:'pot',l:'LT2'},{t:'totem',l:'LT2'}]},
+  {rank:3,flag:'🇰🇵',name:'Verdanttttt',score:9480,tiers:[{t:'sword',l:'HT2'},{t:'axe',l:'HT2'},{t:'bow',l:'HT1'},{t:'rod',l:'HT2'},{t:'crystal',l:'LT1'},{t:'pot',l:'HT2'},{t:'totem',l:'HT1'}]},
+  {rank:4,flag:'🇧🇷',name:'DarkingXD',score:9120,tiers:[{t:'sword',l:'LT1'},{t:'axe',l:'HT1'},{t:'bow',l:'LT1'},{t:'rod',l:'HT1'},{t:'crystal',l:'LT2'},{t:'pot',l:'LT1'},{t:'totem',l:'HT1'}]},
+  {rank:5,flag:'🇩🇪',name:'raichubabayt',score:8950,tiers:[{t:'sword',l:'HT1'},{t:'axe',l:'LT1'},{t:'bow',l:'HT2'},{t:'rod',l:'LT2'},{t:'crystal',l:'HT1'},{t:'pot',l:'HT1'},{t:'totem',l:'LT1'}]},
+  {rank:6,flag:'🇵🇭',name:'Tsirpx',score:8720,tiers:[{t:'sword',l:'HT2'},{t:'axe',l:'HT2'},{t:'bow',l:'LT1'},{t:'rod',l:'HT1'},{t:'crystal',l:'LT1'},{t:'pot',l:'LT2'},{t:'totem',l:'LT1'}]},
+  {rank:7,flag:'🇳🇴',name:'Danny15',score:8510,tiers:[{t:'sword',l:'LT2'},{t:'axe',l:'HT1'},{t:'bow',l:'LT2'},{t:'rod',l:'LT1'},{t:'crystal',l:'HT2'},{t:'pot',l:'LT2'},{t:'totem',l:'LT1'}]},
+  {rank:8,flag:'🇺🇸',name:'CubeFlipper',score:8340,tiers:[{t:'sword',l:'HT1'},{t:'axe',l:'LT1'},{t:'bow',l:'HT1'},{t:'rod',l:'LT2'},{t:'crystal',l:'LT1'},{t:'pot',l:'HT1'},{t:'totem',l:'LT2'}]},
+  {rank:9,flag:'🇮🇪',name:'guccigang',score:8120,tiers:[{t:'sword',l:'LT1'},{t:'axe',l:'LT1'},{t:'bow',l:'HT2'},{t:'rod',l:'HT1'},{t:'crystal',l:'LT2'},{t:'pot',l:'LT1'},{t:'totem',l:'HT1'}]},
+  {rank:10,flag:'🇯🇵',name:'mizuJP',score:7980,tiers:[{t:'sword',l:'HT2'},{t:'axe',l:'LT1'},{t:'bow',l:'LT1'},{t:'rod',l:'HT1'},{t:'crystal',l:'LT1'},{t:'pot',l:'LT1'},{t:'totem',l:'LT1'}]},
+];
+const SR_LB=[
+  {rank:1,flag:'🇰🇵',name:'Verdanttttt',time:'1m 09s 433ms',date:'2 мес.'},
+  {rank:2,flag:'🇯🇵',name:'kihonneko72',time:'1m 10s 467ms',date:'7 дней'},
+  {rank:3,flag:'🇧🇭',name:'Khalooody',time:'1m 10s 900ms',date:'4 мес.'},
+  {rank:4,flag:'🇺🇸',name:'oreotheuser',time:'1m 12s 217ms',date:'11 дней'},
+  {rank:5,flag:'🇯🇵',name:'Pi1MuTINRYuU',time:'1m 13s 033ms',date:'4 мес.'},
+  {rank:6,flag:'🇮🇪',name:'guccigang',time:'1m 14s 167ms',date:'4 мес.'},
+  {rank:7,flag:'🇺🇸',name:'emeraldxd',time:'1m 14s 767ms',date:'26 дней'},
+  {rank:8,flag:'🇯🇵',name:'mizuJP',time:'1m 15s 050ms',date:'12 дней'},
+  {rank:9,flag:'🇳🇴',name:'Danny15',time:'1m 16s 167ms',date:'4 мес.'},
+  {rank:10,flag:'🇯🇵',name:'atu_',time:'1m 19s 383ms',date:'4 мес.'},
+];
+
+function renderLeaderboard(tab='pvp'){
+  const hdr=document.getElementById('lb-header');
+  const con=document.getElementById('lb-content');
+  if(tab==='pvp'){
+    hdr.innerHTML='<div>#</div><div></div><div>Игрок</div><div>Оружие / Тиры</div><div style="text-align:right">Очки</div>';
+    con.innerHTML=PVP_LB.map(p=>{
+      const cls=p.rank===1?'gold':p.rank===2?'silver':p.rank===3?'bronze':'';
+      const rcls=p.rank<=3?'r'+p.rank:'';
+      const med=p.rank===1?'🥇':p.rank===2?'🥈':p.rank===3?'🥉':p.rank;
+      const tiers=p.tiers.map(ti=>`<div class="tier-icon"><div style="color:${ICOL[ti.t]||'#ccc'};width:17px;height:17px">${ICONS[ti.t]||''}</div><span class="tier-badge ${ti.l[0]==='H'?'ht':'lt'}" style="color:${TLCOL[ti.l]||'#aaa'}">${ti.l}</span></div>`).join('');
+      return `<div class="lb-row ${cls}" onclick="showToast('${p.name}: ${p.score.toLocaleString()} очков')">
+        <div class="lb-rank ${rcls}">${med}</div>
+        <div class="lb-flag">${p.flag}</div>
+        <div class="lb-name" title="${p.name}">${p.name}</div>
+        <div class="lb-tiers">${tiers}</div>
+        <div class="lb-score">${p.score.toLocaleString()}</div>
+      </div>`;
+    }).join('');
+  } else {
+    hdr.innerHTML='<div>#</div><div></div><div>Игрок</div><div style="text-align:right;grid-column:4/6">Время</div>';
+    con.innerHTML=SR_LB.map(p=>{
+      const cls=p.rank===1?'gold':p.rank===2?'silver':p.rank===3?'bronze':'';
+      const rcls=p.rank<=3?'r'+p.rank:'';
+      const med=p.rank===1?'🥇':p.rank===2?'🥈':p.rank===3?'🥉':p.rank;
+      return `<div class="lb-row ${cls}" onclick="showToast('${p.name}: ${p.time}')">
+        <div class="lb-rank ${rcls}">${med}</div>
+        <div class="lb-flag">${p.flag}</div>
+        <div class="lb-name" title="${p.name}">${p.name}</div>
+        <div class="lb-date">${p.date}</div>
+        <div class="lb-time-sr">${p.time}</div>
+      </div>`;
+    }).join('');
+  }
+}
+function setLbTab(btn,tab){
+  document.querySelectorAll('.lb-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');renderLeaderboard(tab);
+}
+
+/* INIT */
+renderSkins();renderServers();renderLeaderboard('pvp');updateNavAuth();
+</script>
+</body>
+</html>

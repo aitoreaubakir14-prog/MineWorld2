@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft World</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+            font-family: 'Roboto', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(180deg, #2d2d2d 0%, #1a1a1a 100%);
+            border-bottom: 4px solid #5b9a3c;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: clamp(18px, 4vw, 32px);
+            color: #5b9a3c;
+            text-shadow: 3px 3px 0 #3d6e25;
+            letter-spacing: 2px;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .content-section {
+            max-width: 700px;
+        }
+
+        .content-section h2 {
+            font-size: clamp(20px, 3vw, 28px);
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .content-section p {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+            text-align: left;
+        }
+
+        .feature-card {
+            background: #252525;
+            border: 2px solid #3d3d3d;
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.2s ease;
+        }
+
+        .feature-card:hover {
+            border-color: #5b9a3c;
+            transform: translateY(-4px);
+        }
+
+        .feature-card h3 {
+            color: #5b9a3c;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 0;
+        }
+
+        .btn-back {
+            display: inline-block;
+            background: #5b9a3c;
+            color: #fff;
+            padding: 16px 32px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 0 #3d6e25;
+            margin-top: 20px;
+        }
+
+        .btn-back:hover {
+            background: #6fc444;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #3d6e25;
+        }
+
+        .btn-back:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #3d6e25;
+        }
+
+        footer {
+            background: #111;
+            border-top: 2px solid #2d2d2d;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Minecraft World</h1>
+    </header>
+
+    <main>
+        <section class="content-section">
+            <h2>About Minecraft</h2>
+            <p>Minecraft is a sandbox video game developed by Mojang Studios. Originally released in 2011, it has become one of the most popular games in history, with millions of active players worldwide.</p>
+            <p>In Minecraft, players explore a blocky, procedurally-generated 3D world and can discover and extract raw materials, craft tools and items, and build structures or earthworks. The game features multiple game modes, including survival mode, creative mode, and multiplayer options.</p>
+            
+            <div class="features">
+                <div class="feature-card">
+                    <h3>⛏️ Build</h3>
+                    <p>Create anything you can imagine with blocks. From simple homes to massive castles, the only limit is your creativity.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🌍 Explore</h3>
+                    <p>Discover vast biomes, mysterious caves, and hidden treasures in an infinite procedurally-generated world.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>⚔️ Survive</h3>
+                    <p>Gather resources, craft weapons, and defend yourself against monsters that come out at night.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>👥 Multiplayer</h3>
+                    <p>Join friends on servers, compete in mini-games, or build together in shared worlds.</p>
+                </div>
+            </div>
+
+            <a href="index.html" class="btn-back">← Back to Home</a>
+        </section>
+    </main>
+
+    <footer>
+        <p>Made with ❤️ for Minecraft fans</p>
+    </footer>
+</body>
+</html>
